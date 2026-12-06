@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
             'applications',
             'jobs',
             'failed_jobs',
+            'migrations',
         ];
 
         foreach ($tables as $table) {
@@ -48,9 +49,18 @@ class DatabaseSeeder extends Seeder
                 continue;
             }
 
+            $row = DB::selectOne(
+                "SELECT COALESCE(pg_get_serial_sequence(?, 'id'), pg_get_serial_sequence(?, 'id')) AS seq",
+                [$table, "public.{$table}"]
+            );
+
+            if (! $row || ! $row->seq) {
+                continue;
+            }
+
             DB::statement(
-                "SELECT setval(pg_get_serial_sequence(?, 'id'), COALESCE((SELECT MAX(id) FROM \"{$table}\"), 1), (SELECT EXISTS (SELECT 1 FROM \"{$table}\")))",
-                [$table]
+                "SELECT setval(?, COALESCE((SELECT MAX(id) FROM \"{$table}\"), 1), (SELECT EXISTS (SELECT 1 FROM \"{$table}\")))",
+                [$row->seq]
             );
         }
     }
