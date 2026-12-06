@@ -6,6 +6,7 @@ use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Auth;
@@ -67,6 +68,20 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sesi/token CSRF berakhir (419): langsung logout ke landing page tanpa tampilan notifikasi sesi.
         $exceptions->render(function (TokenMismatchException $e, Request $request) use ($handleExpiredSession) {
             return $handleExpiredSession($request);
+        });
+
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            $message = 'Ukuran berkas yang diunggah terlalu besar. Pastikan masing-masing file PDF maksimal 2 MB.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 413);
+            }
+
+            if ($request->headers->has('referer')) {
+                return back()->with('error', $message);
+            }
+
+            return response()->view('errors.413', ['message' => $message], 413);
         });
 
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($handleExpiredSession) {

@@ -158,7 +158,7 @@
 
                 @else
                     <!-- Form Pendaftaran PKL -->
-                    <form action="{{ route('student.posts.apply', $post) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    <form id="student-apply-form" action="{{ route('student.posts.apply', $post) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
 
                         <div>
@@ -176,14 +176,18 @@
                             </label>
                             <div class="flex items-center gap-2">
                                 <input type="file" id="portfolio_file" name="portfolio_file" accept=".pdf,application/pdf"
-                                       onchange="toggleClearFile('portfolio_file', 'btn-clear-portfolio')"
+                                       onchange="handleFileSelect('portfolio_file', 'btn-clear-portfolio', 'portfolio_file_error')"
                                        class="flex-1 min-w-0 text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#E8F4EE] file:text-[#0D4A38] hover:file:bg-[#D5E6DC] cursor-pointer">
                                 <button type="button" id="btn-clear-portfolio"
-                                        onclick="clearSelectedFile('portfolio_file', 'btn-clear-portfolio')"
+                                        onclick="clearSelectedFile('portfolio_file', 'btn-clear-portfolio', 'portfolio_file_error')"
                                         class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0 transition">
                                     Hapus
                                 </button>
                             </div>
+                            <p id="portfolio_file_error" class="hidden text-[11px] text-rose-600 font-semibold mt-1"></p>
+                            @error('portfolio_file')
+                                <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                            @enderror
                             <p class="text-[11px] text-slate-400 mt-1">
                                 Unggah dokumen portofolio PDF sebelum mengirim lamaran. Setelah lamaran dikirim/diterima, berkas hanya dapat dilihat dan tidak dapat diubah atau dihapus.
                             </p>
@@ -195,14 +199,18 @@
                             </label>
                             <div class="flex items-center gap-2">
                                 <input type="file" id="resume_file" name="resume_file" accept=".pdf,application/pdf"
-                                       onchange="toggleClearFile('resume_file', 'btn-clear-resume')"
+                                       onchange="handleFileSelect('resume_file', 'btn-clear-resume', 'resume_file_error')"
                                        class="flex-1 min-w-0 text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#E8F4EE] file:text-[#0D4A38] hover:file:bg-[#D5E6DC] cursor-pointer">
                                 <button type="button" id="btn-clear-resume"
-                                        onclick="clearSelectedFile('resume_file', 'btn-clear-resume')"
+                                        onclick="clearSelectedFile('resume_file', 'btn-clear-resume', 'resume_file_error')"
                                         class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0 transition">
                                     Hapus
                                 </button>
                             </div>
+                            <p id="resume_file_error" class="hidden text-[11px] text-rose-600 font-semibold mt-1"></p>
+                            @error('resume_file')
+                                <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="pt-2">
@@ -226,19 +234,60 @@
 
 @push('scripts')
 <script>
-    function toggleClearFile(inputId, btnId) {
+    const MAX_PDF_BYTES = 2 * 1024 * 1024; // 2 MB sesuai validasi server
+
+    function validatePdfInput(inputId, errorId) {
         const input = document.getElementById(inputId);
-        const btn = document.getElementById(btnId);
-        if (!input || !btn) return;
-        btn.classList.toggle('hidden', !input.files || input.files.length === 0);
+        const errorEl = document.getElementById(errorId);
+        if (!input || !errorEl) return true;
+
+        const file = input.files?.[0];
+        if (!file) {
+            errorEl.textContent = '';
+            errorEl.classList.add('hidden');
+            return true;
+        }
+
+        if (file.size > MAX_PDF_BYTES) {
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            errorEl.textContent = `Ukuran file ${sizeMb} MB melebihi batas maksimal 2 MB. Silakan kompres atau pilih file PDF lain.`;
+            errorEl.classList.remove('hidden');
+            return false;
+        }
+
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        return true;
     }
 
-    function clearSelectedFile(inputId, btnId) {
+    function handleFileSelect(inputId, btnId, errorId) {
         const input = document.getElementById(inputId);
         const btn = document.getElementById(btnId);
+        if (btn && input) {
+            btn.classList.toggle('hidden', !input.files || input.files.length === 0);
+        }
+        validatePdfInput(inputId, errorId);
+    }
+
+    function clearSelectedFile(inputId, btnId, errorId) {
+        const input = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        const errorEl = document.getElementById(errorId);
         if (input) input.value = '';
         if (btn) btn.classList.add('hidden');
+        if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.classList.add('hidden');
+        }
     }
+
+    document.getElementById('student-apply-form')?.addEventListener('submit', function (event) {
+        const portfolioOk = validatePdfInput('portfolio_file', 'portfolio_file_error');
+        const resumeOk = validatePdfInput('resume_file', 'resume_file_error');
+        if (!portfolioOk || !resumeOk) {
+            event.preventDefault();
+        }
+    });
 </script>
 @endpush
 @endsection
