@@ -2,7 +2,7 @@
 
 @section('title', 'Form Penilaian Siswa')
 @section('page_title', 'Form Penilaian PKL Siswa')
-@section('page_description', 'Isi komponen nilai kedisiplinan, keterampilan, sikap, dan kerja sama tim')
+@section('page_description', 'Berikan nilai akhir PKL dan catatan evaluasi untuk siswa yang telah diterima')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-5">
@@ -31,9 +31,9 @@
             </div>
 
             <div class="px-4 py-2.5 rounded-xl bg-[#F4F8F6] border border-[#D5E6DC] text-center shrink-0">
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Rata-Rata Nilai</span>
-                <span id="score-preview" class="text-xl font-black text-[#0F4C3A]">
-                    {{ $application->isEvaluated() ? number_format((float) $application->final_score, 2) : '-' }}
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Predikat</span>
+                <span id="predicate-preview" class="text-sm font-black text-[#0F4C3A]">
+                    {{ $application->evaluationPredicate() ?? '-' }}
                 </span>
             </div>
         </div>
@@ -42,62 +42,18 @@
             @csrf
             @method('PUT')
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="discipline_score" class="block text-xs font-bold text-slate-700 mb-1">
-                        Kedisiplinan (0–100) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number" id="discipline_score" name="discipline_score" min="0" max="100" required
-                           value="{{ old('discipline_score', $application->discipline_score) }}"
-                           oninput="updateAverageScore()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]"
-                           placeholder="0 - 100">
-                    @error('discipline_score')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="skill_score" class="block text-xs font-bold text-slate-700 mb-1">
-                        Keterampilan Teknis (0–100) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number" id="skill_score" name="skill_score" min="0" max="100" required
-                           value="{{ old('skill_score', $application->skill_score) }}"
-                           oninput="updateAverageScore()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]"
-                           placeholder="0 - 100">
-                    @error('skill_score')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="attitude_score" class="block text-xs font-bold text-slate-700 mb-1">
-                        Sikap &amp; Etika Kerja (0–100) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number" id="attitude_score" name="attitude_score" min="0" max="100" required
-                           value="{{ old('attitude_score', $application->attitude_score) }}"
-                           oninput="updateAverageScore()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]"
-                           placeholder="0 - 100">
-                    @error('attitude_score')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="teamwork_score" class="block text-xs font-bold text-slate-700 mb-1">
-                        Kerja Sama Tim (0–100) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number" id="teamwork_score" name="teamwork_score" min="0" max="100" required
-                           value="{{ old('teamwork_score', $application->teamwork_score) }}"
-                           oninput="updateAverageScore()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]"
-                           placeholder="0 - 100">
-                    @error('teamwork_score')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+            <div>
+                <label for="final_score" class="block text-xs font-bold text-slate-700 mb-1">
+                    Nilai Akhir PKL (0–100) <span class="text-rose-500">*</span>
+                </label>
+                <input type="number" id="final_score" name="final_score" min="0" max="100" step="0.01" required
+                       value="{{ old('final_score', $application->final_score) }}"
+                       oninput="updatePredicatePreview()"
+                       class="w-full px-3 py-2 text-sm bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]"
+                       placeholder="Contoh: 88 atau 90.5">
+                @error('final_score')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
@@ -127,20 +83,23 @@
 </div>
 
 <script>
-    function updateAverageScore() {
-        const ids = ['discipline_score', 'skill_score', 'attitude_score', 'teamwork_score'];
-        const values = ids.map((id) => document.getElementById(id)?.value);
-        const preview = document.getElementById('score-preview');
-        if (!preview) return;
+    function updatePredicatePreview() {
+        const input = document.getElementById('final_score');
+        const preview = document.getElementById('predicate-preview');
+        if (!input || !preview) return;
 
-        if (values.some((v) => v === '' || v === null || v === undefined || Number.isNaN(Number(v)))) {
+        const val = input.value;
+        const num = Number(val);
+        if (val === '' || Number.isNaN(num) || num < 0 || num > 100) {
             preview.textContent = '-';
             return;
         }
 
-        const total = values.reduce((acc, v) => acc + Number(v), 0);
-        preview.textContent = (total / 4).toFixed(2);
+        if (num >= 90) preview.textContent = 'Sangat Baik';
+        else if (num >= 80) preview.textContent = 'Baik';
+        else if (num >= 70) preview.textContent = 'Cukup';
+        else preview.textContent = 'Perlu Pembinaan';
     }
-    updateAverageScore();
+    updatePredicatePreview();
 </script>
 @endsection

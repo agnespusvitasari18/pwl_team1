@@ -109,10 +109,10 @@
                     <div>
                         <span class="text-xs font-extrabold text-[#0D4A38] block">Nilai Evaluasi PKL Sudah Tersedia</span>
                         <span class="text-xs text-slate-600">
-                            Disiplin {{ $acceptedApplication->discipline_score }} &bull;
-                            Keterampilan {{ $acceptedApplication->skill_score }} &bull;
-                            Sikap {{ $acceptedApplication->attitude_score }} &bull;
-                            Kerja Sama {{ $acceptedApplication->teamwork_score }}
+                            Dinilai pada {{ $acceptedApplication->evaluated_at->format('d M Y') }}
+                            @if ($acceptedApplication->evaluation_notes)
+                                &bull; {{ \Illuminate\Support\Str::limit($acceptedApplication->evaluation_notes, 80) }}
+                            @endif
                         </span>
                     </div>
                     <div class="px-3.5 py-2 rounded-xl bg-[#0F4C3A] text-white text-xs font-bold shrink-0 self-start sm:self-center">

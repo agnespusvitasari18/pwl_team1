@@ -1508,12 +1508,10 @@ class PklokaSystemTest extends TestCase
         // Validasi angka di luar 0-100 ditolak
         $this->actingAs($companyUserA)
             ->put(route('company.evaluations.update', $acceptedApp), [
-                'discipline_score' => 105,
-                'skill_score' => 90,
-                'attitude_score' => 88,
-                'teamwork_score' => 92,
+                'final_score' => 105,
+                'evaluation_notes' => 'Melebihi batas.',
             ])
-            ->assertSessionHasErrors('discipline_score');
+            ->assertSessionHasErrors('final_score');
 
         // Perusahaan A tidak boleh menilai siswa yang belum diterima (pending)
         $this->actingAs($companyUserA)
@@ -1521,10 +1519,7 @@ class PklokaSystemTest extends TestCase
             ->assertStatus(403);
         $this->actingAs($companyUserA)
             ->put(route('company.evaluations.update', $pendingApp), [
-                'discipline_score' => 80,
-                'skill_score' => 80,
-                'attitude_score' => 80,
-                'teamwork_score' => 80,
+                'final_score' => 80,
             ])
             ->assertStatus(403);
 
@@ -1534,31 +1529,21 @@ class PklokaSystemTest extends TestCase
             ->assertStatus(403);
         $this->actingAs($companyUserB)
             ->put(route('company.evaluations.update', $acceptedApp), [
-                'discipline_score' => 70,
-                'skill_score' => 70,
-                'attitude_score' => 70,
-                'teamwork_score' => 70,
+                'final_score' => 70,
             ])
             ->assertStatus(403);
 
-        // Perusahaan A menyimpan nilai -> kolom di tabel applications terisi & final_score dihitung
+        // Perusahaan A menyimpan nilai -> hanya 3 kolom penilaian (final_score, evaluation_notes, evaluated_at) terisi
         $this->actingAs($companyUserA)
             ->put(route('company.evaluations.update', $acceptedApp), [
-                'discipline_score' => 90,
-                'skill_score' => 88,
-                'attitude_score' => 94,
-                'teamwork_score' => 92,
+                'final_score' => 91.5,
                 'evaluation_notes' => 'Sangat disiplin dan cepat beradaptasi dengan tim.',
             ])
             ->assertRedirect(route('company.evaluations.index'))
             ->assertSessionHas('success');
 
         $acceptedApp->refresh();
-        $this->assertEquals(90, $acceptedApp->discipline_score);
-        $this->assertEquals(88, $acceptedApp->skill_score);
-        $this->assertEquals(94, $acceptedApp->attitude_score);
-        $this->assertEquals(92, $acceptedApp->teamwork_score);
-        $this->assertEquals(91.0, $acceptedApp->final_score);
+        $this->assertEquals(91.5, $acceptedApp->final_score);
         $this->assertEquals('Sangat Baik', $acceptedApp->evaluationPredicate());
         $this->assertEquals('Sangat disiplin dan cepat beradaptasi dengan tim.', $acceptedApp->evaluation_notes);
         $this->assertNotNull($acceptedApp->evaluated_at);
@@ -1566,10 +1551,7 @@ class PklokaSystemTest extends TestCase
         // Perusahaan A bisa memperbarui nilai yang sudah ada
         $this->actingAs($companyUserA)
             ->put(route('company.evaluations.update', $acceptedApp), [
-                'discipline_score' => 85,
-                'skill_score' => 85,
-                'attitude_score' => 85,
-                'teamwork_score' => 85,
+                'final_score' => 85,
                 'evaluation_notes' => 'Performa konsisten sepanjang PKL.',
             ])
             ->assertRedirect(route('company.evaluations.index'));

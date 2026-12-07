@@ -38,10 +38,6 @@ class Application extends Model
         'portfolio_url',
         'notes',
         'rejection_reason',
-        'discipline_score',
-        'skill_score',
-        'attitude_score',
-        'teamwork_score',
         'final_score',
         'evaluation_notes',
         'evaluated_at',
@@ -51,10 +47,6 @@ class Application extends Model
     {
         return [
             'application_date' => 'date',
-            'discipline_score' => 'integer',
-            'skill_score' => 'integer',
-            'attitude_score' => 'integer',
-            'teamwork_score' => 'integer',
             'final_score' => 'float',
             'evaluated_at' => 'datetime',
         ];

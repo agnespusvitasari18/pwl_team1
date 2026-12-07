@@ -67,32 +67,19 @@ class EvaluationController extends Controller
         $this->authorizeEvaluation($request, $application);
 
         $data = $request->validate([
-            'discipline_score' => ['required', 'integer', 'min:0', 'max:100'],
-            'skill_score' => ['required', 'integer', 'min:0', 'max:100'],
-            'attitude_score' => ['required', 'integer', 'min:0', 'max:100'],
-            'teamwork_score' => ['required', 'integer', 'min:0', 'max:100'],
+            'final_score' => ['required', 'numeric', 'min:0', 'max:100'],
             'evaluation_notes' => ['nullable', 'string', 'max:1000'],
         ], [
-            'discipline_score.required' => 'Nilai kedisiplinan wajib diisi.',
-            'skill_score.required' => 'Nilai keterampilan teknis wajib diisi.',
-            'attitude_score.required' => 'Nilai sikap & etika wajib diisi.',
-            'teamwork_score.required' => 'Nilai kerja sama tim wajib diisi.',
-            '*.min' => 'Nilai minimal adalah 0.',
-            '*.max' => 'Nilai maksimal adalah 100.',
+            'final_score.required' => 'Nilai akhir PKL wajib diisi.',
+            'final_score.numeric' => 'Nilai akhir PKL harus berupa angka.',
+            'final_score.min' => 'Nilai minimal adalah 0.',
+            'final_score.max' => 'Nilai maksimal adalah 100.',
         ]);
 
-        $finalScore = round(
-            ($data['discipline_score'] + $data['skill_score'] + $data['attitude_score'] + $data['teamwork_score']) / 4,
-            2
-        );
-
+        $finalScore = round((float) $data['final_score'], 2);
         $notes = trim((string) ($data['evaluation_notes'] ?? ''));
 
         $application->update([
-            'discipline_score' => (int) $data['discipline_score'],
-            'skill_score' => (int) $data['skill_score'],
-            'attitude_score' => (int) $data['attitude_score'],
-            'teamwork_score' => (int) $data['teamwork_score'],
             'final_score' => $finalScore,
             'evaluation_notes' => $notes !== '' ? $notes : null,
             'evaluated_at' => now(),

@@ -90,31 +90,21 @@
                         </div>
 
                         @if ($app->isEvaluated())
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                                <div class="p-2.5 rounded-lg bg-[#F4F8F6] border border-[#D5E6DC]">
-                                    <span class="block text-[10px] font-bold text-slate-500 uppercase">Kedisiplinan</span>
-                                    <span class="text-sm font-extrabold text-[#0D4A38]">{{ $app->discipline_score }}</span>
+                            <div class="p-3 bg-[#F4F8F6] rounded-lg border border-[#D5E6DC] text-xs text-slate-700 space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-bold text-[#0D4A38]">
+                                        Dinilai pada {{ $app->evaluated_at->format('d M Y H:i') }}
+                                    </span>
+                                    <span class="font-extrabold text-[#0F4C3A]">
+                                        Nilai Akhir: {{ number_format((float) $app->final_score, 2) }} ({{ $predicate }})
+                                    </span>
                                 </div>
-                                <div class="p-2.5 rounded-lg bg-[#F4F8F6] border border-[#D5E6DC]">
-                                    <span class="block text-[10px] font-bold text-slate-500 uppercase">Keterampilan</span>
-                                    <span class="text-sm font-extrabold text-[#0D4A38]">{{ $app->skill_score }}</span>
-                                </div>
-                                <div class="p-2.5 rounded-lg bg-[#F4F8F6] border border-[#D5E6DC]">
-                                    <span class="block text-[10px] font-bold text-slate-500 uppercase">Sikap &amp; Etika</span>
-                                    <span class="text-sm font-extrabold text-[#0D4A38]">{{ $app->attitude_score }}</span>
-                                </div>
-                                <div class="p-2.5 rounded-lg bg-[#F4F8F6] border border-[#D5E6DC]">
-                                    <span class="block text-[10px] font-bold text-slate-500 uppercase">Kerja Sama</span>
-                                    <span class="text-sm font-extrabold text-[#0D4A38]">{{ $app->teamwork_score }}</span>
-                                </div>
+                                @if ($app->evaluation_notes)
+                                    <p class="pt-1 text-slate-700">
+                                        <span class="font-bold text-slate-800">Catatan Mentor:</span> {{ $app->evaluation_notes }}
+                                    </p>
+                                @endif
                             </div>
-
-                            @if ($app->evaluation_notes)
-                                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-700">
-                                    <span class="font-bold text-slate-800 block mb-0.5">Catatan Evaluasi Mentor:</span>
-                                    {{ $app->evaluation_notes }}
-                                </div>
-                            @endif
                         @endif
                     </div>
 
