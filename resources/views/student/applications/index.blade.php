@@ -96,6 +96,22 @@
                             @endif
                         </div>
 
+                        @if (! is_null($app->portfolio_score))
+        <div class="mt-3 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-[#0D4A38]">Hasil Penilaian Portofolio:</span>
+                <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-[#0F4C3A] text-white">
+                    {{ $app->portfolio_score }} / 100
+                </span>
+            </div>
+            @if ($app->catatan)
+                <p class="text-slate-700"><span class="font-semibold">Catatan Mitra:</span> {{ $app->catatan }}</p>
+            @endif
+        </div>
+    @elseif ($app->portfolio_file)
+        <p class="text-[11px] text-slate-400 pt-1">Status Penilaian Portofolio: Belum dinilai oleh perusahaan.</p>
+    @endif
+
                         @if ($app->status === 'rejected')
                             <div class="mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1">
                                 <span class="font-bold block">Keterangan:</span>

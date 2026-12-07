@@ -58,6 +58,7 @@
                         <th class="px-5 py-3.5">Perusahaan &amp; Lowongan</th>
                         <th class="px-5 py-3.5">Tanggal</th>
                         <th class="px-5 py-3.5 text-center">Berkas / Portofolio</th>
+                        <th class="px-5 py-3.5 text-center">Nilai Portofolio</th>
                         <th class="px-5 py-3.5 text-center">Status</th>
                     </tr>
                 </thead>
@@ -101,6 +102,22 @@
                                     @endif
                                 </div>
                             </td>
+
+                            <td class="px-5 py-4 text-center">
+        @if (! is_null($app->portfolio_score))
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#E8F4EE] text-[#0D4A38] border
+            border-[#C6E2D2]">
+                {{ $app->portfolio_score }} / 100
+            </span>
+            @if ($app->catatan)
+                <div class="text-[11px] text-slate-500 mt-1 max-w-[180px] mx-auto truncate" title="{{ $app->catatan }}">
+                    {{ $app->catatan }}
+                </div>
+            @endif
+        @else
+            <span class="text-xs text-slate-400">Belum dinilai</span>
+        @endif
+    </td>
                             <td class="px-5 py-4 text-center">
                                 @if ($app->status === 'accepted')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -133,7 +150,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-12 text-center text-slate-500 text-xs">
+                            <td colspan="7" class="px-5 py-12 text-center text-slate-500 text-xs">
                                 Tidak ada data pengajuan lamaran yang sesuai kriteria filter.
                             </td>
                         </tr>

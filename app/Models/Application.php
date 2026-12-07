@@ -36,6 +36,8 @@ class Application extends Model
         'resume_file',
         'portfolio_file',
         'portfolio_url',
+        'portfolio_score',
+        'catatan',
         'notes',
         'rejection_reason',
     ];
@@ -44,6 +46,7 @@ class Application extends Model
     {
         return [
             'application_date' => 'date',
+            'portfolio_score' => 'integer',
         ];
     }
 

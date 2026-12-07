@@ -88,6 +88,7 @@ Route::middleware(['auth', 'role:company'])->prefix('company')->name('company.')
 
     Route::patch('/applications/{application}/accept', [ApplicantController::class, 'accept'])->name('applications.accept');
     Route::patch('/applications/{application}/reject', [ApplicantController::class, 'reject'])->name('applications.reject');
+    Route::patch('/applications/{application}/score-portfolio', [ApplicantController::class, 'scorePortfolio'])->name('applications.score-portfolio');
 });
 
 /* ---------- Siswa ---------- */

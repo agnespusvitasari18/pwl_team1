@@ -113,10 +113,36 @@ class ApplicantController extends Controller
             ]);
 
             return ['success', 'Pendaftaran ditolak.'];
-        });
+            });
 
-        return back()->with($type, $message);
-    }
+            return back()->with($type, $message);
+        }
+
+        public function scorePortfolio(Request $request, Application $application): RedirectResponse
+        {
+            $this->authorizeApplication($request, $application);
+
+            if (! $application->portfolio_file) {
+                return back()->with('error', 'Pelamar ini belum mengunggah berkas portofolio.');
+            }
+
+            $validated = $request->validate([
+                'portfolio_score' => ['required', 'integer', 'min:0', 'max:100'],
+                'catatan' => ['nullable', 'string', 'max:1000'],
+            ], [
+                'portfolio_score.required' => 'Nilai portofolio wajib diisi.',
+                'portfolio_score.integer' => 'Nilai portofolio harus berupa angka bulat.',
+                'portfolio_score.min' => 'Nilai portofolio minimal 0.',
+                'portfolio_score.max' => 'Nilai portofolio maksimal 100.',
+            ]);
+
+            $application->update([
+                'portfolio_score' => $validated['portfolio_score'],
+                'catatan' => isset($validated['catatan']) ? trim($validated['catatan']) : null,
+            ]);
+
+            return back()->with('success', 'Nilai portofolio siswa berhasil disimpan.');
+        }
 
     private function companyId(Request $request): ?int
     {

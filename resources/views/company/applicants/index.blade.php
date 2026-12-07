@@ -165,6 +165,38 @@
                             @endif
                         </div>
 
+                        @if ($app->portfolio_file)
+        <form method="POST" action="{{ route('company.applications.score-portfolio', $app) }}"
+              class="mt-3 p-3.5 rounded-xl bg-[#F4F8F6] border border-[#D5E6DC] space-y-2.5">
+            @csrf
+            @method('PATCH')
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#0D4A38]">Penilaian Portofolio Siswa</span>
+                @if (! is_null($app->portfolio_score))
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                        Nilai Saat Ini: {{ $app->portfolio_score }}/100
+                    </span>
+                @endif
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input type="number" name="portfolio_score" min="0" max="100" required
+                       value="{{ old('portfolio_score', $app->portfolio_score) }}"
+                       placeholder="Skor (0-100)"
+                       class="px-3 py-1.5 text-xs bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2
+                       focus:ring-[#0F4C3A]">
+                <input type="text" name="catatan" maxlength="1000"
+                       value="{{ old('catatan', $app->catatan) }}"
+                       placeholder="Catatan evaluasi portofolio (opsional)..."
+                       class="sm:col-span-2 px-3 py-1.5 text-xs bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2
+                       focus:ring-[#0F4C3A]">
+                <button type="submit"
+                        class="px-3 py-1.5 bg-[#0F4C3A] hover:bg-[#0A3629] text-white text-xs font-bold rounded-lg transition">
+                    Simpan Nilai
+                </button>
+            </div>
+        </form>
+    @endif
+
                         @if ($app->status === 'rejected' && $app->rejection_reason)
                             <div class="mt-2 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
                                 <span class="font-bold">Keterangan Penolakan:</span> {{ $app->rejection_reason }}
