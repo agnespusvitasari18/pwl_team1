@@ -1459,4 +1459,143 @@ class PklokaSystemTest extends TestCase
             $this->get($dashboardUrl)->assertRedirect(route('login'));
         }
     }
+
+    public function test_company_can_evaluate_accepted_student_and_student_admin_can_view_scores(): void
+    {
+        $major = Major::first();
+        $admin = $this->createAdmin('eval-admin@test.com');
+        [$companyUserA, $companyProfileA] = $this->createCompany('eval-comp-a@test.com', 'PT Penilai A');
+        [$companyUserB] = $this->createCompany('eval-comp-b@test.com', 'PT Penilai B');
+        [$studentUser1, $studentProfile1] = $this->createStudent($major, 'eval-s1@test.com', '0069990001', 'Siswa Dinilai');
+        [, $studentProfile2] = $this->createStudent($major, 'eval-s2@test.com', '0069990002', 'Siswa Pending');
+
+        $post = InternshipPost::create([
+            'company_id' => $companyProfileA->id,
+            'major_id' => $major->id,
+            'title' => 'Junior Laravel Developer',
+            'description' => 'Lowongan pengujian penilaian siswa PKL.',
+            'quota' => 2,
+            'deadline' => now()->addDays(10)->toDateString(),
+        ]);
+
+        $acceptedApp = Application::create([
+            'student_id' => $studentProfile1->id,
+            'post_id' => $post->id,
+            'application_date' => today(),
+            'status' => Application::STATUS_ACCEPTED,
+        ]);
+
+        $pendingApp = Application::create([
+            'student_id' => $studentProfile2->id,
+            'post_id' => $post->id,
+            'application_date' => today(),
+            'status' => Application::STATUS_PENDING,
+        ]);
+
+        // Perusahaan A bisa melihat daftar siswa diterima & membuka form penilaian
+        $this->actingAs($companyUserA)
+            ->get(route('company.evaluations.index'))
+            ->assertStatus(200)
+            ->assertSee('Siswa Dinilai')
+            ->assertSee('Belum Dinilai')
+            ->assertDontSee('Siswa Pending');
+
+        $this->actingAs($companyUserA)
+            ->get(route('company.evaluations.edit', $acceptedApp))
+            ->assertStatus(200)
+            ->assertSee('Form Penilaian PKL Siswa');
+
+        // Validasi angka di luar 0-100 ditolak
+        $this->actingAs($companyUserA)
+            ->put(route('company.evaluations.update', $acceptedApp), [
+                'discipline_score' => 105,
+                'skill_score' => 90,
+                'attitude_score' => 88,
+                'teamwork_score' => 92,
+            ])
+            ->assertSessionHasErrors('discipline_score');
+
+        // Perusahaan A tidak boleh menilai siswa yang belum diterima (pending)
+        $this->actingAs($companyUserA)
+            ->get(route('company.evaluations.edit', $pendingApp))
+            ->assertStatus(403);
+        $this->actingAs($companyUserA)
+            ->put(route('company.evaluations.update', $pendingApp), [
+                'discipline_score' => 80,
+                'skill_score' => 80,
+                'attitude_score' => 80,
+                'teamwork_score' => 80,
+            ])
+            ->assertStatus(403);
+
+        // Perusahaan B tidak boleh menilai siswa milik Perusahaan A
+        $this->actingAs($companyUserB)
+            ->get(route('company.evaluations.edit', $acceptedApp))
+            ->assertStatus(403);
+        $this->actingAs($companyUserB)
+            ->put(route('company.evaluations.update', $acceptedApp), [
+                'discipline_score' => 70,
+                'skill_score' => 70,
+                'attitude_score' => 70,
+                'teamwork_score' => 70,
+            ])
+            ->assertStatus(403);
+
+        // Perusahaan A menyimpan nilai -> kolom di tabel applications terisi & final_score dihitung
+        $this->actingAs($companyUserA)
+            ->put(route('company.evaluations.update', $acceptedApp), [
+                'discipline_score' => 90,
+                'skill_score' => 88,
+                'attitude_score' => 94,
+                'teamwork_score' => 92,
+                'evaluation_notes' => 'Sangat disiplin dan cepat beradaptasi dengan tim.',
+            ])
+            ->assertRedirect(route('company.evaluations.index'))
+            ->assertSessionHas('success');
+
+        $acceptedApp->refresh();
+        $this->assertEquals(90, $acceptedApp->discipline_score);
+        $this->assertEquals(88, $acceptedApp->skill_score);
+        $this->assertEquals(94, $acceptedApp->attitude_score);
+        $this->assertEquals(92, $acceptedApp->teamwork_score);
+        $this->assertEquals(91.0, $acceptedApp->final_score);
+        $this->assertEquals('Sangat Baik', $acceptedApp->evaluationPredicate());
+        $this->assertEquals('Sangat disiplin dan cepat beradaptasi dengan tim.', $acceptedApp->evaluation_notes);
+        $this->assertNotNull($acceptedApp->evaluated_at);
+
+        // Perusahaan A bisa memperbarui nilai yang sudah ada
+        $this->actingAs($companyUserA)
+            ->put(route('company.evaluations.update', $acceptedApp), [
+                'discipline_score' => 85,
+                'skill_score' => 85,
+                'attitude_score' => 85,
+                'teamwork_score' => 85,
+                'evaluation_notes' => 'Performa konsisten sepanjang PKL.',
+            ])
+            ->assertRedirect(route('company.evaluations.index'));
+
+        $acceptedApp->refresh();
+        $this->assertEquals(85.0, $acceptedApp->final_score);
+        $this->assertEquals('Baik', $acceptedApp->evaluationPredicate());
+
+        // Siswa melihat nilainya di dashboard dan halaman lamaran
+        $this->actingAs($studentUser1)
+            ->get(route('student.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Nilai Evaluasi PKL Sudah Tersedia')
+            ->assertSee('85.00');
+
+        $this->actingAs($studentUser1)
+            ->get(route('student.applications.index'))
+            ->assertStatus(200)
+            ->assertSee('Hasil Penilaian PKL Perusahaan')
+            ->assertSee('Performa konsisten sepanjang PKL.');
+
+        // Admin melihat nilai siswa di halaman monitoring pengajuan
+        $this->actingAs($admin)
+            ->get(route('admin.applications.index'))
+            ->assertStatus(200)
+            ->assertSee('85.00')
+            ->assertSee('Baik');
+    }
 }

@@ -200,6 +200,18 @@
                                 Tolak Lamaran
                             </button>
                         </div>
+                    @elseif ($app->status === 'accepted')
+                        <div class="shrink-0 flex flex-col items-stretch sm:items-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-[#E0ECE6] md:min-w-[155px]">
+                            @if ($app->isEvaluated())
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 text-center">
+                                    Nilai: {{ number_format((float) $app->final_score, 2) }}
+                                </span>
+                            @endif
+                            <a href="{{ route('company.evaluations.edit', $app) }}"
+                               class="w-full px-4 py-2 {{ $app->isEvaluated() ? 'bg-[#E8F4EE] hover:bg-[#D5E6DC] text-[#0D4A38] border border-[#C6E2D2]' : 'bg-[#0F4C3A] hover:bg-[#0A3629] text-white shadow-xs' }} text-xs font-bold rounded-xl transition text-center">
+                                {{ $app->isEvaluated() ? 'Edit Nilai' : 'Beri Nilai' }}
+                            </a>
+                        </div>
                     @else
                         <div class="shrink-0 text-right">
                             <span class="text-xs text-slate-400 font-medium">Sudah Diproses</span>

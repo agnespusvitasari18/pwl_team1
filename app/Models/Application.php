@@ -38,12 +38,25 @@ class Application extends Model
         'portfolio_url',
         'notes',
         'rejection_reason',
+        'discipline_score',
+        'skill_score',
+        'attitude_score',
+        'teamwork_score',
+        'final_score',
+        'evaluation_notes',
+        'evaluated_at',
     ];
 
     protected function casts(): array
     {
         return [
             'application_date' => 'date',
+            'discipline_score' => 'integer',
+            'skill_score' => 'integer',
+            'attitude_score' => 'integer',
+            'teamwork_score' => 'integer',
+            'final_score' => 'float',
+            'evaluated_at' => 'datetime',
         ];
     }
 
@@ -74,5 +87,26 @@ class Application extends Model
     public function scopeRejected(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_REJECTED);
+    }
+
+    // ---------- Helper Penilaian ----------
+
+    public function isEvaluated(): bool
+    {
+        return $this->evaluated_at !== null;
+    }
+
+    public function evaluationPredicate(): ?string
+    {
+        if (! $this->isEvaluated() || $this->final_score === null) {
+            return null;
+        }
+
+        return match (true) {
+            $this->final_score >= 90 => 'Sangat Baik',
+            $this->final_score >= 80 => 'Baik',
+            $this->final_score >= 70 => 'Cukup',
+            default => 'Perlu Pembinaan',
+        };
     }
 }
