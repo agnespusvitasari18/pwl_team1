@@ -14,7 +14,6 @@ use App\Http\Controllers\Auth\RegisterCompanyController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Company\ApplicantController;
 use App\Http\Controllers\Company\DashboardController as CompanyDashboardController;
-use App\Http\Controllers\Company\EvaluationController as CompanyEvaluationController;
 use App\Http\Controllers\Company\InternshipPostController as CompanyPostController;
 use App\Http\Controllers\Company\ProfileController as CompanyProfileController;
 use App\Http\Controllers\DashboardController;
@@ -89,10 +88,6 @@ Route::middleware(['auth', 'role:company'])->prefix('company')->name('company.')
 
     Route::patch('/applications/{application}/accept', [ApplicantController::class, 'accept'])->name('applications.accept');
     Route::patch('/applications/{application}/reject', [ApplicantController::class, 'reject'])->name('applications.reject');
-
-    Route::get('/evaluations', [CompanyEvaluationController::class, 'index'])->name('evaluations.index');
-    Route::get('/applications/{application}/evaluation', [CompanyEvaluationController::class, 'edit'])->name('evaluations.edit');
-    Route::put('/applications/{application}/evaluation', [CompanyEvaluationController::class, 'update'])->name('evaluations.update');
 });
 
 /* ---------- Siswa ---------- */

@@ -115,15 +115,6 @@
                 <span>Lowongan PKL</span>
             </a>
 
-            <!-- Penilaian Siswa -->
-            <a href="{{ route('company.evaluations.index') }}"
-               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('company.evaluations.*') ? 'bg-[#0F4C3A] text-white shadow-sm shadow-teal-900/25 font-semibold' : 'text-slate-600 hover:bg-teal-50 hover:text-[#0F4C3A]' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span>Penilaian Siswa</span>
-            </a>
-
             <!-- Profil Perusahaan -->
             <a href="{{ route('company.profile.edit') }}"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('company.profile.*') ? 'bg-[#0F4C3A] text-white shadow-sm shadow-teal-900/25 font-semibold' : 'text-slate-600 hover:bg-teal-50 hover:text-[#0F4C3A]' }}">

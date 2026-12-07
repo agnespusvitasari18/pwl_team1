@@ -58,7 +58,6 @@
                         <th class="px-5 py-3.5">Perusahaan &amp; Lowongan</th>
                         <th class="px-5 py-3.5">Tanggal</th>
                         <th class="px-5 py-3.5 text-center">Berkas / Portofolio</th>
-                        <th class="px-5 py-3.5 text-center">Nilai PKL</th>
                         <th class="px-5 py-3.5 text-center">Status</th>
                     </tr>
                 </thead>
@@ -102,20 +101,6 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="px-5 py-4 text-center whitespace-nowrap">
-                                @if ($app->status === 'accepted' && $app->isEvaluated())
-                                    <div class="font-extrabold text-sm text-[#0F4C3A]">
-                                        {{ number_format((float) $app->final_score, 2) }}
-                                    </div>
-                                    <div class="text-[11px] font-semibold text-slate-500">
-                                        {{ $app->evaluationPredicate() }}
-                                    </div>
-                                @elseif ($app->status === 'accepted')
-                                    <span class="text-xs text-amber-700 font-semibold">Belum Dinilai</span>
-                                @else
-                                    <span class="text-xs text-slate-400">-</span>
-                                @endif
-                            </td>
                             <td class="px-5 py-4 text-center">
                                 @if ($app->status === 'accepted')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -148,7 +133,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-12 text-center text-slate-500 text-xs">
+                            <td colspan="6" class="px-5 py-12 text-center text-slate-500 text-xs">
                                 Tidak ada data pengajuan lamaran yang sesuai kriteria filter.
                             </td>
                         </tr>

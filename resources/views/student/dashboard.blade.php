@@ -103,23 +103,6 @@
                     <span class="block text-xs font-semibold text-slate-700 mt-0.5">{{ $acceptedApplication->post->company->contact ?? '-' }}</span>
                 </div>
             </div>
-
-            @if ($acceptedApplication->isEvaluated())
-                <div class="p-4 rounded-xl bg-[#F4F8F6] border border-[#D5E6DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <span class="text-xs font-extrabold text-[#0D4A38] block">Nilai Evaluasi PKL Sudah Tersedia</span>
-                        <span class="text-xs text-slate-600">
-                            Dinilai pada {{ $acceptedApplication->evaluated_at->format('d M Y') }}
-                            @if ($acceptedApplication->evaluation_notes)
-                                &bull; {{ \Illuminate\Support\Str::limit($acceptedApplication->evaluation_notes, 80) }}
-                            @endif
-                        </span>
-                    </div>
-                    <div class="px-3.5 py-2 rounded-xl bg-[#0F4C3A] text-white text-xs font-bold shrink-0 self-start sm:self-center">
-                        Nilai Akhir: {{ number_format((float) $acceptedApplication->final_score, 2) }} ({{ $acceptedApplication->evaluationPredicate() }})
-                    </div>
-                </div>
-            @endif
         </div>
     @elseif (($stats['pending_count'] ?? 0) > 0)
         <div class="bg-white rounded-2xl border border-amber-200 shadow-xs p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">

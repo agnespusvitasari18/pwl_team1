@@ -96,24 +96,7 @@
                             @endif
                         </div>
 
-                        @if ($app->status === 'accepted' && $app->isEvaluated())
-                            <div class="mt-3 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <span class="text-xs font-extrabold text-[#0D4A38] block">Hasil Penilaian PKL Perusahaan</span>
-                                        <span class="text-[11px] text-slate-500">Dinilai pada {{ $app->evaluated_at->format('d M Y') }}</span>
-                                    </div>
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0F4C3A] text-white">
-                                        Nilai Akhir: {{ number_format((float) $app->final_score, 2) }} ({{ $app->evaluationPredicate() }})
-                                    </span>
-                                </div>
-                                @if ($app->evaluation_notes)
-                                    <p class="text-xs text-slate-700 leading-relaxed pt-1 border-t border-emerald-100">
-                                        <strong class="text-slate-900">Catatan Mentor:</strong> {{ $app->evaluation_notes }}
-                                    </p>
-                                @endif
-                            </div>
-                        @elseif ($app->status === 'rejected')
+                        @if ($app->status === 'rejected')
                             <div class="mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1">
                                 <span class="font-bold block">Keterangan:</span>
                                 <p>{{ $app->rejection_reason ?? 'Mohon maaf, profil Anda belum sesuai dengan kriteria yang dibutuhkan untuk periode saat ini.' }}</p>
