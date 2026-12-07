@@ -189,8 +189,8 @@
                        placeholder="Catatan evaluasi portofolio (opsional)..."
                        class="sm:col-span-2 px-3 py-1.5 text-xs bg-white border border-[#C6E2D2] rounded-lg focus:outline-none focus:ring-2
                        focus:ring-[#0F4C3A]">
-                <button type="submit"
-                        class="px-3 py-1.5 bg-[#0F4C3A] hover:bg-[#0A3629] text-white text-xs font-bold rounded-lg transition">
+                <button type="submit" 
+                        class="cursor-pointer px-3 py-1.5 bg-[#0F4C3A] hover:bg-[#0A3629] text-white text-xs font-bold rounded-lg transition">
                     Simpan Nilai
                 </button>
             </div>
